@@ -173,6 +173,38 @@ td.r,th.r{text-align:right}
 .err{color:var(--bad);font-size:.9rem;margin:0}
 #toast{position:fixed;bottom:calc(18px + var(--safe-b));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:6px;z-index:4000;display:none;font-size:.9rem}
 
+/* Tree form: sticky header and footer, big tap targets */
+.dlg.tf{padding:0;gap:0;max-height:calc(100vh - 60px);overflow:hidden;display:flex;flex-direction:column}
+.tf-head{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.tf-head h2{flex:1;font-size:1.2rem;line-height:1.2}
+.tf-head .sub{display:block;font:500 .8rem var(--body);color:var(--muted)}
+.tf-body{overflow:auto;padding:12px 14px 16px;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.tf-foot{display:flex;gap:8px;padding:10px 12px calc(10px + var(--safe-b));border-top:1px solid var(--line);background:var(--panel)}
+.tf-foot .btn{flex:1;justify-content:center;min-height:48px;font-size:1rem}
+.tf-sec{display:flex;flex-direction:column;gap:6px}
+.tf-sec>.lab{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{flex:1 1 auto;min-width:64px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-weight:600;cursor:pointer;text-align:center;font-size:.95rem;color:var(--ink);background:var(--panel)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.seg label:has(input:checked){border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.seg.cond label:has(input[value="Good"]:checked){background:var(--good);border-color:var(--good)}
+.seg.cond label:has(input[value="Fair"]:checked){background:var(--warn);border-color:var(--warn)}
+.seg.cond label:has(input[value="Poor"]:checked),.seg.cond label:has(input[value="Critical"]:checked),.seg.cond label:has(input[value="Dead"]:checked){background:var(--bad);border-color:var(--bad)}
+.recent{display:flex;flex-wrap:wrap;gap:6px}
+.recent button{border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 12px;min-height:38px;cursor:pointer;font-size:.9rem;color:var(--ink)}
+.bigin{font-size:1.4rem!important;min-height:52px!important;font-variant-numeric:tabular-nums}
+.locrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.9rem;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.locrow span{flex:1}
+details.more{border:1px solid var(--line);border-radius:8px}
+details.more>summary{padding:12px;font-weight:700;cursor:pointer;min-height:44px;list-style-position:inside}
+details.more>div{padding:0 12px 12px;display:flex;flex-direction:column;gap:14px}
+.dlg.tf .checks input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.dlg.tf .checks label{min-height:42px;padding:6px 12px}
+.dlg.tf .checks label:has(input:checked){background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.dlg.tf .checks label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.botan{font-style:italic;color:var(--muted);font-size:.85rem;min-height:1.2em}
+
 /* ---------- Phone ---------- */
 @media (max-width:760px){
   body{font-size:16px}
@@ -196,6 +228,9 @@ td.r,th.r{text-align:right}
   #modal{padding:0;align-items:stretch}
   .dlg{border-radius:0;max-width:none;min-height:100%;padding:16px 14px calc(20px + var(--safe-b))}
   .form{grid-template-columns:1fr}
+  .dlg.tf{max-height:none;height:100%;min-height:0;display:flex;flex-direction:column}
+  .dlg.tf .tf-body{flex:1}
+  #modal:has(.tf){padding:0}
   .tablewrap.hide-phone{display:none}
   .cards{display:flex}
   .tiles{grid-template-columns:1fr 1fr}
@@ -620,6 +655,84 @@ function treeSection(s){
     `<p class="empty">No trees inventoried yet. Tap Add tree, then tap each tree on the satellite map or stand next to it and use GPS.</p>`}`;
 }
 
+/* ---------- tree form ---------- */
+function openTreeForm(rec, presetSite){
+  const isNew=!rec; rec = rec ? {...rec} : {status:"Tree", inspected:today()};
+  if(isNew){ if(presetSite) rec.site_id=presetSite; if(pendingLoc){ rec.lat=pendingLoc[0]; rec.lon=pendingLoc[1]; pendingLoc=null; } rec.tree_no=rec.site_id?nextTreeNo(rec.site_id):""; }
+  const site=BYID[rec.site_id];
+  const recent=[...new Set([...store.data.trees].reverse().map(t=>t.species).filter(Boolean))].slice(0,6);
+  const seg=(name,opts,val,cls="")=>`<div class="seg ${cls}" role="radiogroup">${opts.map((o,i)=>`<label for="tf_${name}_${i}"><input type="radio" name="tf_${name}" id="tf_${name}_${i}" value="${esc(o)}" ${val===o?"checked":""}>${esc(o)}</label>`).join("")}</div>`;
+  const chips=(name,opts,vals)=>`<div class="checks">${opts.map((o,i)=>`<label for="tf_${name}_${i}"><input type="checkbox" id="tf_${name}_${i}" value="${esc(o)}" ${(vals||[]).includes(o)?"checked":""}>${esc(o)}</label>`).join("")}</div>`;
+  const sel=(id,opts,val)=>`<select id="${id}"><option value=""></option>${opts.map(o=>`<option ${val===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`;
+  const hasMore=!!(rec.risk||rec.height||rec.spread||rec.stems||rec.site_type||rec.planted_year||rec.pests||(rec.conflicts||[]).length);
+  $("#dlg").className="dlg tf";
+  $("#dlg").innerHTML=`
+    <div class="tf-head"><button class="x" id="tfX" type="button" aria-label="Close without saving">×</button>
+      <h2>${isNew?"New tree":"Tree"} T${esc(rec.tree_no||"?")}<span class="sub">${esc(site?site.name:"No plaza")}</span></h2></div>
+    <div class="tf-body">
+      <div class="locrow"><span id="tfLoc">${rec.lat!=null?(rec.loc_note?`<span style="color:var(--warn)">${esc(rec.loc_note)}</span>`:"Location set on the map"):"No location yet. Saving puts it at the plaza center."}</span>
+        ${isNew?"":'<button class="btn ghost" type="button" id="treeMove">Move</button>'}</div>
+      <div class="tf-sec"><span class="lab">What's here</span>${seg("status",T_STATUS.map(x=>x==="Vacant planting site"?"Vacant site":x),rec.status==="Vacant planting site"?"Vacant site":rec.status)}</div>
+      <div class="tf-sec tree-only"><label class="lab" for="tf_species">Species</label>
+        ${recent.length?`<div class="recent">${recent.map(sp=>`<button type="button" data-sp="${esc(sp)}">${esc(sp)}</button>`).join("")}</div>`:""}
+        <input id="tf_species" list="tf_species_dl" value="${esc(rec.species||"")}" placeholder="Start typing, e.g. honeylocust" autocomplete="off">
+        <datalist id="tf_species_dl">${SPECIES.map(x=>`<option value="${esc(x[0])}">`).join("")}</datalist>
+        <div class="botan" id="tf_bot">${esc(rec.botanical||"")}</div></div>
+      <div class="tf-sec tree-only"><label class="lab" for="tf_dbh">DBH (inches)</label><input id="tf_dbh" class="bigin" type="number" inputmode="decimal" step="any" value="${esc(rec.dbh??"")}" placeholder="0"></div>
+      <div class="tf-sec tree-only"><span class="lab">Condition</span>${seg("condition",T_COND,rec.condition,"cond")}</div>
+      <div class="tf-sec"><span class="lab">Work needed</span>${chips("needs",T_NEED,rec.needs)}</div>
+      <div class="tf-sec"><label class="lab" for="tf_notes">Notes</label><textarea id="tf_notes" rows="2">${esc(rec.notes||"")}</textarea></div>
+      <details class="more" ${hasMore?"open":""}><summary>More details: risk, height, site, conflicts</summary><div>
+        <div class="tf-sec tree-only"><span class="lab">Risk rating</span>${seg("risk",T_RISK,rec.risk)}</div>
+        <div class="tf-sec tree-only"><span class="lab">Height</span>${seg("height",T_HEIGHT,rec.height)}</div>
+        <div class="form tree-only">
+          <label for="tf_spread">Canopy spread (ft)<input id="tf_spread" type="number" inputmode="decimal" value="${esc(rec.spread??"")}"></label>
+          <label for="tf_stems">Stems<input id="tf_stems" type="number" inputmode="numeric" value="${esc(rec.stems??"")}"></label>
+          <label for="tf_planted">Year planted<input id="tf_planted" type="number" inputmode="numeric" value="${esc(rec.planted_year??"")}"></label>
+          <label for="tf_pests">Pests / disease${sel("tf_pests",T_PESTS,rec.pests)}</label>
+        </div>
+        <div class="tf-sec"><label class="lab" for="tf_site_type">Planting site</label>${sel("tf_site_type",T_SITE,rec.site_type)}</div>
+        <div class="tf-sec tree-only"><span class="lab">Conflicts</span>${chips("conflicts",T_CONFLICT,rec.conflicts)}</div>
+        <div class="form">
+          <label for="tf_inspected">Inspected<input id="tf_inspected" type="date" value="${esc(rec.inspected||"")}"></label>
+          <label for="tf_no">Tree no.<input id="tf_no" value="${esc(rec.tree_no||"")}" inputmode="numeric"></label>
+        </div>
+        ${isNew?"":'<button class="btn danger" type="button" id="tfDel">Delete this tree</button>'}
+      </div></details>
+      <p class="err" id="tfErr" hidden></p>
+    </div>
+    <div class="tf-foot"><button class="btn" type="button" id="tfSave">Save</button>${isNew?'<button class="btn ghost" type="button" id="tfNext">Save &amp; add next</button>':""}</div>`;
+  $("#modal").classList.add("on");
+  const close=()=>{ $("#modal").classList.remove("on"); $("#dlg").className="dlg"; };
+  const val=n=>{ const c=document.querySelector(`input[name="tf_${n}"]:checked`); return c?c.value:null; };
+  const vals=n=>[...document.querySelectorAll(`input[id^="tf_${n}_"]:checked`)].map(x=>x.value);
+  const num=id=>{ const v=$("#"+id).value.trim(); return v===""?null:Number(v); };
+  const showTreeOnly=()=>{ const tr=(val("status")||"Tree")==="Tree"; document.querySelectorAll("#dlg .tree-only").forEach(e=>e.style.display=tr?"":"none"); };
+  document.querySelectorAll('input[name="tf_status"]').forEach(r=>r.addEventListener("change",showTreeOnly)); showTreeOnly();
+  const sp=$("#tf_species"), bot=$("#tf_bot");
+  const setBot=()=>{ const b=SP_BOT[sp.value.trim()]; bot.textContent=b||(sp.value.trim()?"Not on the list; saved as typed":""); };
+  sp.addEventListener("input",setBot); sp.addEventListener("change",setBot);
+  document.querySelectorAll("#dlg [data-sp]").forEach(b=>b.onclick=()=>{ sp.value=b.dataset.sp; setBot(); });
+  $("#tfX").onclick=close;
+  const mv=$("#treeMove"); if(mv) mv.onclick=()=>{ close(); startPlacing(rec.site_id, rec); };
+  const del=$("#tfDel"); if(del) del.onclick=async()=>{ if(del.dataset.armed!=="1"){ del.dataset.armed="1"; del.textContent="Tap again to delete"; return; } try{ await store.remove("trees",rec.id); close(); toast("Tree deleted"); refresh(); drawTrees(); }catch(e){} };
+  const save=async(next)=>{
+    const status=val("status")==="Vacant site"?"Vacant planting site":(val("status")||"Tree");
+    const out={...rec, status, notes:$("#tf_notes").value.trim()||null, needs:vals("needs"), site_type:$("#tf_site_type").value||null,
+      inspected:$("#tf_inspected").value||null, tree_no:$("#tf_no").value.trim()||rec.tree_no};
+    if(status==="Tree"){
+      const spv=sp.value.trim();
+      Object.assign(out,{species:spv||null, botanical:SP_BOT[spv]||rec.botanical||null, dbh:num("tf_dbh"), condition:val("condition"), risk:val("risk"), height:val("height"),
+        spread:num("tf_spread"), stems:num("tf_stems"), planted_year:num("tf_planted"), pests:$("#tf_pests").value||null, conflicts:vals("conflicts")});
+    } else Object.assign(out,{species:null,botanical:null,dbh:null,condition:null,risk:null,height:null,spread:null,stems:null,pests:null,conflicts:[]});
+    if(out.lat==null||out.lon==null){ const s0=BYID[out.site_id]; if(s0){ out.lat=s0.lat; out.lon=s0.lon; out.loc_note="Placed at plaza center; move it to the tree"; } }
+    if(out.dbh!=null && (isNaN(out.dbh)||out.dbh<0||out.dbh>120)){ const e=$("#tfErr"); e.hidden=false; e.textContent="DBH should be a number of inches, like 14."; return; }
+    try{ await store.save("trees",out); close(); refresh(); drawTrees(); toast(next?"Saved. Tap the next tree.":"Tree saved"); if(next) startPlacing(out.site_id); }catch(e){}
+  };
+  $("#tfSave").onclick=()=>save(false);
+  const nx=$("#tfNext"); if(nx) nx.onclick=()=>save(true);
+}
+
 /* ---------- forms ---------- */
 const F = {
   trees:{title:"tree", fields:[
@@ -653,6 +766,7 @@ function field(f, v){
 }
 function drawChips(){ const c=$("#chips"); if(!c) return; c.innerHTML=picked.map(id=>`<span class="chip">${esc(siteLabel(BYID[id])||id)}<button type="button" data-unpick="${id}" aria-label="Remove ${esc(siteName(id))}">×</button></span>`).join("")||'<span class="empty">None yet</span>'; }
 function openForm(t, rec, presetSite){
+  if(t==="trees") return openTreeForm(rec, presetSite);
   const def=F[t], isNew=!rec;
   rec = rec ? {...rec} : {};
   if(isNew){
@@ -660,6 +774,7 @@ function openForm(t, rec, presetSite){
     if(t==="partners" && presetSite) rec.site_ids=[presetSite];
     if(t==="trees"){ rec.status="Tree"; rec.inspected=today(); if(presetSite) rec.site_id=presetSite; if(pendingLoc){ rec.lat=pendingLoc[0]; rec.lon=pendingLoc[1]; pendingLoc=null; } }
   }
+  $("#dlg").className="dlg";
   $("#dlg").innerHTML = `<div class="toolbar"><h2>${isNew?"New":"Edit"} ${def.title}</h2><button class="x" id="dlgX" aria-label="Close">×</button></div>
     <form class="form" id="frm" novalidate>${def.fields.map(f=>field(f,rec[f.k])).join("")}
     <p class="err full" id="frmErr" hidden></p>
@@ -918,7 +1033,7 @@ document.addEventListener("click",e=>{
   const li=e.target.closest("#siteList li[data-id]"); if(li){ openSite(li.dataset.id); return; }
 });
 document.addEventListener("keydown",e=>{ if(e.key==="Escape" && placing){ stopPlacing(); return; } if(e.key==="Escape"){ if($("#modal").classList.contains("on")) $("#modal").classList.remove("on"); else if(selected) closeSite(); }});
-$("#modal").addEventListener("click",e=>{ if(e.target.id==="modal") $("#modal").classList.remove("on"); });
+$("#modal").addEventListener("click",e=>{ if(e.target.id==="modal" && !$("#dlg").classList.contains("tf")) $("#modal").classList.remove("on"); });
 ["fSearch","fCat","fReg","fBy","fWard","fFlag"].forEach(id=>$("#"+id).addEventListener("input",renderMap));
 ["wSearch","wReg","wMonth","wSrc"].forEach(id=>$("#"+id).addEventListener("input",renderWork));
 $("#mMap").onclick=()=>setMapMode("map"); $("#mList").onclick=()=>setMapMode("list");
