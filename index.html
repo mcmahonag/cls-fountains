@@ -522,7 +522,7 @@ function initMap(){
   let ok=false;
   const watch=l=>{ (l.eachLayer?(f=>l.eachLayer(f)):(f=>f(l)))(t=>{ t.on("tileload",()=>{ok=true;$("#noTiles").style.display="none";}); t.on("tileerror",()=>{ if(!ok) $("#noTiles").style.display="block"; }); }); };
   Object.values(bases).forEach(watch);
-  fetch("regions.geojson").then(r=>r.ok?r.json():null).then(gj=>{
+  fetch("regions.geojson",{cache:"no-cache"}).then(r=>r.ok?r.json():null).then(gj=>{
     if(!gj) return;
     const fills={"1":"#2f5d50","2":"#2a6f97","3":"#7a5ea8","5":"#b7791f","6":"#b4372f"};
     const layer=L.geoJSON(gj,{interactive:false,style:f=>({stroke:true,weight:1,color:fills[f.properties.region],opacity:.5,fillColor:fills[f.properties.region],fillOpacity:.12})});
@@ -1047,7 +1047,7 @@ window.addEventListener("resize",()=>{ if(map) map.invalidateSize(); });
 
 /* ---------- start ---------- */
 (async function start(){
-  try{ SITES = await (await fetch("sites.json")).json(); }
+  try{ SITES = await (await fetch("sites.json",{cache:"no-cache"})).json(); }
   catch(e){ document.body.innerHTML='<p style="padding:20px">Couldn\'t load sites.json. Make sure it sits next to index.html.</p>'; return; }
   SITES.forEach(s=>BYID[s.id]=s);
   const bys=[...new Set(SITES.map(s=>s.by).filter(Boolean))].sort();
