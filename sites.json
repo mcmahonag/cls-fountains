@@ -639,7 +639,7 @@
 {"id":"TC-0654","cat":"TC","name":"Giddings and Virginia","sub":"Bump-out","ward":"40","reg":"2","by":"Community","mt":"Landscaped","lat":41.967614,"lon":-87.698892},
 {"id":"MP-001","cat":"MP","name":"City Hall Rooftop","addr":"121 N LaSalle St, Chicago, IL 60602","ward":"42","reg":"1","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.883765,"lon":-87.632275},
 {"id":"MP-002","cat":"MP","name":"Bowler Triangle","addr":"1115 N Leavitt St, Chicago, IL 60622","ward":"1","reg":"1","by":"Community","mt":"Landscaped","mow":"No","lat":41.901796,"lon":-87.68196},
-{"id":"MP-003","cat":"MP","name":"Cherry Street Bridge","addr":"1049 W North Ave, Chicago, IL 60622","ward":"27","reg":"1","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.910695,"lon":-87.65523},
+{"id":"MP-003","cat":"MP","name":"Cherry Street Bridge","addr":"1049 W North Ave, Chicago, IL 60622","ward":"27","reg":"1","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.910636,"lon":-87.655882},
 {"id":"MP-004","cat":"MP","name":"Clark and Congress","addr":"436 S Clark St, Chicago, IL 60605","ward":"34","reg":"1","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.87613,"lon":-87.630873},
 {"id":"MP-005","cat":"MP","name":"Di Angelo Park","addr":"438 S Franklin St, Chicago, IL 60607","ward":"34","reg":"5","by":"CDOT","mt":"Landscaped","mow":"Yes","lat":41.876048,"lon":-87.635301},
 {"id":"MP-006","cat":"MP","name":"Hubbard St Parkways","addr":"975 W Hubbard St, Chicago, IL 60642","ward":"27","reg":"1","by":"CDOT","mt":"Landscaped","mow":"Yes","lat":41.889929,"lon":-87.652205},
