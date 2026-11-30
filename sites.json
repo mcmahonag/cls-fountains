@@ -677,7 +677,7 @@
 {"id":"MP-038","cat":"MP","name":"HALSTED / 34TH ST","addr":"3400 S Halsted St, Chicago, IL 60608","ward":"11","reg":"5","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.832798,"lon":-87.6463},
 {"id":"MP-039","cat":"MP","name":"CANAL ST. PARKWAYS","addr":"2301 S Canal st","ward":"11","reg":"5","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.850841,"lon":-87.638335},
 {"id":"MP-040","cat":"MP","name":"CERMAK-CANAL TRIANGLE","addr":"440 W Cermak Rd, Chicago, IL 60616","ward":"11","reg":"5","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.852902,"lon":-87.638518},
-{"id":"MP-041","cat":"MP","name":"CLARK ST PARKWAYS","addr":"1200 S clark","ward":"3","reg":"5","by":"CDOT","mt":"Landscaped","mow":"Yes","lat":41.867286,"lon":-87.630581},
+{"id":"MP-041","cat":"MP","name":"CLARK ST PARKWAYS","addr":"1200 S clark","ward":"3","reg":"5","by":"CDOT","mt":"Landscaped","mow":"Yes","lat":41.862353,"lon":-87.630425,"path":[[41.86422,-87.630439],[41.860486,-87.630411]]},
 {"id":"MP-042","cat":"MP","name":"LEAVITT - 18TH PL PLAZA","addr":"2211 W 18th Pl, Chicago, IL 60608","ward":"25","reg":"5","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.856584,"lon":-87.681503},
 {"id":"MP-043","cat":"MP","name":"Archer Cullerton Dearborn","addr":"2000 S Dearborn St, Chicago, IL 60616","ward":"3","reg":"6","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.855403,"lon":-87.62882},
 {"id":"MP-044","cat":"MP","name":"Icehouse/ Drake Fountain","addr":"2935 E 92nd St, Chicago, IL 60617","ward":"7","reg":"6","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.728119,"lon":-87.552622},
