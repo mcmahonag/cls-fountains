@@ -642,7 +642,7 @@
 {"id":"MP-003","cat":"MP","name":"Cherry Street Bridge","addr":"1049 W North Ave, Chicago, IL 60622","ward":"27","reg":"1","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.910636,"lon":-87.655882},
 {"id":"MP-004","cat":"MP","name":"Clark and Congress","addr":"436 S Clark St, Chicago, IL 60605","ward":"34","reg":"1","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.87613,"lon":-87.630873},
 {"id":"MP-005","cat":"MP","name":"Di Angelo Park","addr":"438 S Franklin St, Chicago, IL 60607","ward":"34","reg":"5","by":"CDOT","mt":"Landscaped","mow":"Yes","lat":41.876048,"lon":-87.635301},
-{"id":"MP-006","cat":"MP","name":"Hubbard St Parkways","addr":"975 W Hubbard St, Chicago, IL 60642","ward":"27","reg":"1","by":"CDOT","mt":"Landscaped","mow":"Yes","lat":41.889929,"lon":-87.652205},
+{"id":"MP-006","cat":"MP","name":"Hubbard St Parkways","addr":"975 W Hubbard St, Chicago, IL 60642","ward":"27","reg":"1","by":"CDOT","mt":"Landscaped","mow":"Yes","lat":41.889966,"lon":-87.65214,"path":[[41.889886,-87.659771],[41.890045,-87.644509]]},
 {"id":"MP-007","cat":"MP","name":"DiMaggio Plaza","addr":"1428 W Taylor St, Chicago, IL 60607","ward":"28","reg":"1","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.869431,"lon":-87.662818},
 {"id":"MP-008","cat":"MP","name":"McCormick Busway","addr":"244 E 14th St, Chicago, IL 60605","ward":"3","reg":"1","by":"CDOT","mt":"Landscaped","mow":"Yes","lat":41.864265,"lon":-87.620864},
 {"id":"MP-009","cat":"MP","name":"Midway Plaza","addr":"5701 W Midway Park, Chicago, IL 60644","ward":"29","reg":"1","by":"CDOT","mt":"Landscaped","mow":"No","lat":41.888909,"lon":-87.768314},

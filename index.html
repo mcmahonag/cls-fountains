@@ -500,7 +500,7 @@ function placeByGps(){
 }
 
 /* ---------- map ---------- */
-let map, markers = {}, selected = null, COLORS = null, hereMarker = null;
+let map, markers = {}, lines = {}, selected = null, COLORS = null, hereMarker = null;
 function colorFor(s){ if(!COLORS){ const v=getComputedStyle(document.documentElement); COLORS={TC:v.getPropertyValue("--accent").trim(),MP:v.getPropertyValue("--plaza").trim(),FT:v.getPropertyValue("--water").trim()}; } return COLORS[s.cat]; }
 try{ matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{COLORS=null;renderMap();}); }catch(e){}
 function initMap(){
@@ -538,9 +538,15 @@ function initMap(){
   SITES.forEach(s=>{
     const m = L.circleMarker([s.lat,s.lon],{radius:s.cat==="TC"?6:8,weight:2});
     m.bindTooltip(esc(s.name)); m.on("click",ev=>{ if(placing){ placeAt(ev.latlng.lat,ev.latlng.lng); return; } openSite(s.id,false); }); markers[s.id]=m;
+    if(Array.isArray(s.path) && s.path.length>1){
+      const ln=L.polyline(s.path,{weight:7,opacity:.8,lineCap:"round",lineJoin:"round"});
+      ln.bindTooltip(esc(s.name)); ln.on("click",ev=>{ if(placing){ placeAt(ev.latlng.lat,ev.latlng.lng); return; } openSite(s.id,false); }); lines[s.id]=ln;
+    }
   });
 }
+function pathFeet(path){ let m=0; for(let i=1;i<path.length;i++){ const [a,b]=path[i-1],[c,d]=path[i]; const dy=(c-a)*111320, dx=(d-b)*111320*Math.cos((a+c)/2*Math.PI/180); m+=Math.hypot(dx,dy); } return Math.round(m*3.28084); }
 function styleMarker(s){
+  const ln=lines[s.id]; if(ln) ln.setStyle({color:colorFor(s), weight:s.id===selected?11:7, opacity:isCommunity(s)?0.45:0.8});
   const m=markers[s.id]; if(!m) return;
   const col=colorFor(s);
   m.setStyle({color:col, fillColor:col, fillOpacity: isCommunity(s)?0.1:0.85, weight: s.id===selected?4:2});
@@ -568,7 +574,9 @@ function filtered(st){
 }
 function renderMap(){
   const st=stats(), list=filtered(st), ids=new Set(list.map(s=>s.id));
-  if(map) SITES.forEach(s=>{ const m=markers[s.id]; if(!m) return; if(ids.has(s.id)){ if(!map.hasLayer(m)) m.addTo(map); styleMarker(s);} else if(map.hasLayer(m)) map.removeLayer(m); });
+  if(map) SITES.forEach(s=>{ const m=markers[s.id]; if(!m) return; const ln=lines[s.id];
+    if(ids.has(s.id)){ if(!map.hasLayer(m)) m.addTo(map); if(ln && !map.hasLayer(ln)) ln.addTo(map); styleMarker(s);}
+    else { if(map.hasLayer(m)) map.removeLayer(m); if(ln && map.hasLayer(ln)) map.removeLayer(ln); } });
   $("#listHead").textContent = `${list.length} of ${SITES.length} sites`;
   $("#sortNote").innerHTML = HERE ? 'Nearest first · <a href="#" id="clearHere">Clear</a>' : "";
   $("#siteList").innerHTML = list.slice(0,300).map(s=>{
@@ -617,6 +625,7 @@ function openSite(id, zoom){
         ${fact("Ward",esc(s.ward))}${fact("Community",esc(s.ca))}
         ${fact("Contract",esc(contractLabel(s)))}
         ${fact("Maintained by",esc(s.by))}${fact("Maintenance",esc(s.mt))}${fact("Mow site",esc(s.mow))}
+        ${fact("Length",s.path&&s.path.length>1?`<span class="num">${pathFeet(s.path).toLocaleString()} ft</span> along the roadway`:"")}
         ${fact("Size",s.sqyd?`<span class="num">${s.sqyd} sq yd</span>`:"")}
         ${fact("Last visit",st.last?`${fmtDate(st.last)} <span class="muted">(${ago(st.last)})</span>`:(isCDOT(s)?'<span style="color:var(--warn)">None logged</span>':""))}
         ${fact("Links",links)}
@@ -639,7 +648,7 @@ function openSite(id, zoom){
   $("#sitePanel").classList.add("on");
   $("#spClose").onclick=closeSite;
   $("#spSaveNote").onclick=async()=>{ try{ await store.save("site_notes",{site_id:id,condition:$("#spCond").value,notes:$("#spNotes").value,updated_at:new Date().toISOString()}); toast("Saved"); refresh(); }catch(e){} };
-  if(map && markers[id] && zoom!==false){ map.setView([s.lat,s.lon], Math.max(map.getZoom(),16)); }
+  if(map && markers[id] && zoom!==false){ if(lines[id] && lines[id].getBounds) map.fitBounds(lines[id].getBounds(),{padding:[40,40],maxZoom:18}); else map.setView([s.lat,s.lon], Math.max(map.getZoom(),16)); }
   renderMap();
 }
 function closeSite(){ selected=null; $("#sitePanel").classList.remove("on"); renderMap(); if(map) setTimeout(()=>map.invalidateSize(),0); }
@@ -996,7 +1005,7 @@ function exportXlsx(){
   const wb=XLSX.utils.book_new();
   const add=(name,rows)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows.length?rows:[{note:"No records"}]),name);
   const st=stats();
-  add("Sites",SITES.map(s=>({site_id:s.id,type:CAT[s.cat],subtype:s.sub||"",name:s.name,address:s.addr||"",ward:s.ward||"",region:s.reg||"",contractor:contractorFor(s),maintained_by:s.by||"",maintenance:s.mt||"",sq_yd:s.sqyd??"",lat:s.lat,lon:s.lon,condition:condOf(s.id),last_visit:st[s.id].last||""})));
+  add("Sites",SITES.map(s=>({length_ft:s.path&&s.path.length>1?pathFeet(s.path):"",site_id:s.id,type:CAT[s.cat],subtype:s.sub||"",name:s.name,address:s.addr||"",ward:s.ward||"",region:s.reg||"",contractor:contractorFor(s),maintained_by:s.by||"",maintenance:s.mt||"",sq_yd:s.sqyd??"",lat:s.lat,lon:s.lon,condition:condOf(s.id),last_visit:st[s.id].last||""})));
   const j=r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,Array.isArray(v)?v.join(", "):v]));
   add("Visits",store.data.visits.map(v=>({...j(v),site_name:siteName(v.site_id)})));
   add("Partners",store.data.partners.map(j));
